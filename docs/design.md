@@ -87,8 +87,9 @@ segment ends ──► choices on screen (20 s) ──► ad break (60–120 s) 
   continues after this".
 - A viewer's accepted prompt (017) can become choice C, credited "requested by a viewer".
 
-How long generation takes is not measured yet; it sets the break length (031's spec measures it
-first).
+Generation took about 2–14 s per scene with Ollama cloud models ([model timing](model-timing.md)),
+so a 60–120 s break leaves ample room; with one viewer, the winner can air after a single
+commercial.
 
 ## 5. Admin console (029, 030)
 
@@ -98,6 +99,9 @@ first).
 - **New channel from a prompt:** type a description; the model drafts name, number, theme,
   palette, identity style, break template and show ideas; edit any field; preview a station ID;
   then put it on air. Nothing airs before the owner does that.
+- **Models:** each provider and model with its qualification report card (valid count, typical
+  and worst time, pass or fail), any model set aside for failing on air, and a button to
+  qualify again (roadmap C-21, 037).
 - **Queues:** viewer prompts refused by moderation, with the reason (C-18), the next generated items, refusals (failed
   validation or flash checks).
 
