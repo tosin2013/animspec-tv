@@ -1,11 +1,16 @@
 <!--
 SYNC IMPACT REPORT
 ==================
-Version change: 1.3.0 → 1.4.0
-Bump rationale: MINOR, a new planned spec (037 provider qualification) and decision (C-21);
-C-19 clarified for Ollama cloud models. Nothing already specced changes.
+Version change: 1.4.0 → 1.4.1
+Bump rationale: PATCH, 003 specced (spec, plan, tasks); the footer catches up (1.4.0 left it
+at 1.3.0). No new item, decision or question.
 
 Changes this revision:
+  - 003 → specced: specs/003-playout-clock/ (schedule entries are items or gaps, every item at
+    the channel's fps, pure nowPlaying)
+
+Earlier revisions:
+  - 1.4.0:
   - Added 037 Provider qualification: no model airs until it passes a measured test suite
   - New decision: C-21 qualification bar and on-air fallback
   - C-19: the OpenAI-compatible default is Ollama, local or cloud; cloud models leave the Mac and
@@ -198,7 +203,7 @@ Status legend (lifecycle): **undecided** · **needs-info** · **planned** ·
 - **Governed by:** C-01, C-02, C-04, C-06
 - **Spec dir:** specs/002-channel-registry/
 
-### 003 — Playout clock  [status: planned]
+### 003 — Playout clock  [status: specced]
 
 - **Description:** Work out what is on a channel at any instant from the wall clock alone.
 - **Outcome:** `nowPlaying(channel, schedule, nowMs)` returns the current item, the frame index
@@ -208,6 +213,7 @@ Status legend (lifecycle): **undecided** · **needs-info** · **planned** ·
 - **Scope (out):** building schedules from break templates (004); rendering (006).
 - **Depends on:** 002
 - **Governed by:** C-01, C-02, C-05, C-06
+- **Spec dir:** specs/003-playout-clock/
 
 ### 004 — Break templates  [status: planned]
 
@@ -637,4 +643,4 @@ None. Q1 is answered by C-18, Q2 by C-20, Q3 by C-17 and Q4 by C-19.
 
 ---
 
-**Version**: 1.3.0 | **Ratified**: 2026-12-03 | **Last Amended**: 2026-12-03
+**Version**: 1.4.1 | **Ratified**: 2026-12-03 | **Last Amended**: 2026-12-04
