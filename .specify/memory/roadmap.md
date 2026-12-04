@@ -173,7 +173,7 @@ Status legend (lifecycle): **undecided** · **needs-info** · **planned** ·
 
 ## Planned Specs
 
-### 001 — Scaffold  [status: specced]
+### 001 — Scaffold  [status: verified]
 
 - **Description:** The empty repository becomes a Node.js server that starts, reports its
   health and has its first test.
