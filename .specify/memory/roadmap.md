@@ -1,21 +1,23 @@
 <!--
 SYNC IMPACT REPORT
 ==================
-Version change: 1.2.0 → 1.3.0
-Bump rationale: MINOR, new decisions (C-18–C-20) answer Q1, Q2 and Q4; 015 now depends on 028.
-Nothing already specced changes.
+Version change: 1.3.0 → 1.4.0
+Bump rationale: MINOR, a new planned spec (037 provider qualification) and decision (C-21);
+C-19 clarified for Ollama cloud models. Nothing already specced changes.
 
 Changes this revision:
-  - New decisions: C-18 moderation (word list, then a model check), C-19 local model first and
-    a $5 daily budget, C-20 first host is the owner's machine
-  - 015: depends on 028, enforces the daily budget; 017: moderation per C-18; 028: the default
-    provider; 014: opt-in; 029: shows today's spend and moderation refusals; 033: the guide is
-    for the owner's machine
-  - Q1, Q2 and Q4 answered and removed; no open questions remain
+  - Added 037 Provider qualification: no model airs until it passes a measured test suite
+  - New decision: C-21 qualification bar and on-air fallback
+  - C-19: the OpenAI-compatible default is Ollama, local or cloud; cloud models leave the Mac and
+    are billed by the owner's Ollama plan, not the $5 cap; starting models glm-5.2:cloud with
+    gpt-oss:120b-cloud as backup, both subject to 037
+  - 028: the prompt must state the reply's shape (servers may ignore the schema)
+  - 015 and 029 depend on 037; 029 shows model report cards
 
 Earlier revisions:
+  - 1.3.0: C-18 moderation, C-19 local model and $5 daily cap, C-20 owner's Mac as host;
+    015 depends on 028; Q1, Q2, Q4 answered
   - 1.2.0: C-17 site design (a room per set, full screen, phones); 009 updated; Q3 answered
-
   - 1.1.0:
   - Added 028 OpenAI-compatible adapter, 029 Admin console, 030 Channel generator, 031 Story
     choices, 032 Observability, 033 Deployment, 034 Character packs, 035 Cartoon channel,
@@ -30,8 +32,8 @@ Earlier revisions:
   - 1.0.0: added specs 001–027 (001 and 002 specced; 003–027 planned); decisions C-01–C-11;
     Q1 (moderation, 017), Q2 (first always-on host)
 
-Specs affected: 014, 015, 017, 028, 029, 033
-Open questions answered: Q1, Q2, Q4
+Specs affected: 015, 028, 029, 037
+Evidence: docs/model-timing.md (owner-run timing of five Ollama cloud models, 2026-12-04)
 
 Notes: drafted by the controller with the owner (planning PR); the owner's merge ratifies it.
 Derived from docs/PLAN.md. Its open questions 1–4 are answered here as C-07–C-09; 5 and 6 stay
@@ -150,9 +152,24 @@ Status legend (lifecycle): **undecided** · **needs-info** · **planned** ·
   `config/prices.json` (local models cost 0). A station-wide cap, `ANIMSPEC_TV_DAILY_BUDGET_USD`
   (default 5), resets at 00:00 UTC; when it is reached, generation stops and channels air filler
   and reruns until the reset. This replaces C-09's per-channel-hour budget; C-09's Anthropic
-  model default still applies when Anthropic is chosen.
+  model default still applies when Anthropic is chosen. The OpenAI-compatible server is Ollama
+  on the owner's Mac, serving local or cloud models; cloud models (`…:cloud`) run on Ollama's
+  servers, so prompts leave the machine, and their cost is the owner's Ollama plan, priced 0
+  against the $5 cap. Starting models: `glm-5.2:cloud`, backup `gpt-oss:120b-cloud`
+  (`ANIMSPEC_TV_MODEL`, `ANIMSPEC_TV_BACKUP_MODEL`), each only once it qualifies (C-21).
 - **C-20 — First host is the owner's machine (answers Q2):** the station runs on the owner's
   Mac while it is built (Docker or `npm start`); a rented server is a later roadmap amendment.
+- **C-21 — Models qualify before they air:** a provider and model pair may generate for air
+  only after it passes the qualification suite (037): 20 fixed scenes
+  (`config/qualify-scenes.json`: story segments, continuations, station IDs, ads, song
+  visuals), with at least 19 valid, no empty scene (zero layers in total), a median of at least 3
+  layers, a typical (median) time under 10 s and a worst case under 20 s. Results are stored
+  with the date, the model and the prompt version; changing the prompt requires qualifying
+  again. On air, a model that returns 3 invalid replies in a row, or falls below 95% valid over
+  its last 20 replies, is set aside: the channel switches to its backup model and the admin
+  console flags the model for qualifying again. With no qualified backup, the channel airs
+  filler and reruns. Measured in docs/model-timing.md: the first prompt passed 1 of 4 scenes
+  per model; showing the reply shape fixed it.
 
 ## Planned Specs
 
@@ -334,8 +351,8 @@ Status legend (lifecycle): **undecided** · **needs-info** · **planned** ·
 - **Scope (in):** buffer policy, background generation queue, rerun selection, tests with a fake
   clock and fake model.
 - **Scope (out):** viewer prompts (017).
-- **Depends on:** 004, 007, 013, 028
-- **Governed by:** C-01, C-02, C-05, C-09, C-19
+- **Depends on:** 004, 007, 013, 028, 037
+- **Governed by:** C-01, C-02, C-05, C-09, C-19, C-21
 - **Notes:** also enforces the daily budget (C-19): a spend ledger in the store, priced from
   `config/prices.json`; at the cap the queue pauses and filler airs until 00:00 UTC.
 
@@ -475,7 +492,9 @@ Status legend (lifecycle): **undecided** · **needs-info** · **planned** ·
 - **Description:** Implement `SpecModel` for any server that speaks `/v1/chat/completions`.
 - **Outcome:** an adapter using plain `fetch` with `OPENAI_BASE_URL`, `OPENAI_API_KEY` and a
   model name; it asks for JSON Schema output when the server supports it and falls back to
-  JSON mode; `ANIMSPEC_TV_PROVIDER` picks between it and 014.
+  JSON mode, and its prompt always states the reply's shape (a top-level object with a
+  `layers` array of `{type, …params}`), since servers such as Ollama may ignore the schema;
+  `ANIMSPEC_TV_PROVIDER` picks between it and 014.
 - **Scope (in):** adapter, provider selection, error mapping, tests against a fake HTTP server.
 - **Scope (out):** provider-specific SDKs; evaluating output quality (owner).
 - **Depends on:** 013
@@ -490,12 +509,13 @@ Status legend (lifecycle): **undecided** · **needs-info** · **planned** ·
   with a session cookie); list channels with what is on; pause, skip, take off air and put back
   on air; clear a channel's queues; per-channel settings (story choices on or off, model
   provider); today's spend against the daily cap (C-19); moderation refusals with their reasons
-  (C-18). Channels created here are stored in SQLite and served alongside
+  (C-18); a models page with each model's qualification report card and any model set aside
+  (C-21). Channels created here are stored in SQLite and served alongside
   `config/channels.json`.
 - **Scope (in):** authentication, admin routes and page, channel settings in the store, tests.
 - **Scope (out):** user accounts and roles; generating channels (030).
-- **Depends on:** 002, 005, 008
-- **Governed by:** C-01, C-02, C-06, C-12, C-13, C-18, C-19
+- **Depends on:** 002, 005, 008, 037
+- **Governed by:** C-01, C-02, C-06, C-12, C-13, C-18, C-19, C-21
 
 ### 030 — Channel generator  [status: planned]
 
@@ -587,6 +607,27 @@ Status legend (lifecycle): **undecided** · **needs-info** · **planned** ·
 - **Scope (out):** certifying content (a screen, not a certification).
 - **Depends on:** 006, 013
 - **Governed by:** C-01, C-02, C-15
+
+### 037 — Provider qualification  [status: planned]
+
+- **Description:** Test a model against a fixed suite before it may generate for air, and set
+  it aside if it starts failing.
+- **Outcome:** `node src/models/qualify.ts --provider <p> --model <m>` runs the 20 scenes in
+  `config/qualify-scenes.json` through the real prompt builder (013) and the chosen adapter,
+  validates every reply and prints a report card (valid count, empty scenes, median layers,
+  median and worst time, output tokens, pass or fail per C-21); the result is stored.
+  `isQualified(provider, model)` gates generation; an on-air monitor counts each model's
+  recent valid and invalid replies and switches a channel to its backup model when C-21's
+  limits are crossed.
+- **Scope (in):** the suite file, the runner and report, storage of results, the gate and
+  the on-air monitor with fallback, tests with fake models (fast, slow, invalid, empty) and a
+  fake clock.
+- **Scope (out):** judging how scenes look (the owner, C-11); the admin page (029).
+- **Depends on:** 005, 013, 014, 028
+- **Governed by:** C-01, C-02, C-09, C-12, C-19, C-21
+- **Notes:** item acceptance by the owner: qualify `glm-5.2:cloud` and `gpt-oss:120b-cloud`
+  through Ollama and read the report cards. A prompt change in 013 or 028 means qualifying
+  again.
 
 ---
 
