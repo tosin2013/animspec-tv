@@ -1,7 +1,8 @@
 # animspec-tv — Design
 
-Status: draft (planning PR #2). The build order is in the [roadmap](../.specify/memory/roadmap.md);
-this page is what items 009, 029–031 and 034–036 build toward. Open: the site around the TV (Q3).
+Status: agreed (planning PRs #2 and #3). The build order is in the
+[roadmap](../.specify/memory/roadmap.md); this page is what items 009, 029–031 and 034–036 build
+toward. The site design is decided (roadmap C-17); mockups are in the owner's design canvas.
 
 ## 1. Two layers: the picture and the set
 
@@ -39,20 +40,31 @@ Pages: **Watch** (the TV and its controls), **Guide** (what's on now and next pe
 **About** (with the privacy note), and **Admin** (029, password only).
 
 Controls on Watch, on every set: number keys and ↑/↓ to change channel, `G` for the guide,
-`S` to change the set, `M` for mute, and the same as buttons for touch.
+`S` to change the set, `M` for mute, `F` for full screen, and the same as buttons for touch.
 
-**Open (Q3): what surrounds the TV.**
+**Decided (C-17): a room for each set.** The TV sits in a room of its decade, and the site's
+controls take the same decade's look. The layout is identical in all three, so only styling
+changes: top bar (logo, Watch / Guide / Credits / About, set switcher, Full screen), the TV in the
+middle, a remote beside it, a now/next guide strip along the bottom.
 
-- **A. A room that matches the set** on desktop (wood panelling for the 80s, a 90s den, a
-  2000s living room), with a remote control as the buttons and a TV Guide-style magazine as the
-  guide; on phones the room drops away and the remote becomes a bottom bar.
-- **B. The room everywhere**, phones included: the most charming, the hardest on small screens
-  and for screen readers.
-- **C. A modern streaming-style shell**: a dark app with a channel rail and a grid guide, the
-  retro feel kept inside the set.
+| | 80s rec room (70s/80s CRT) | 90s den (90s CRT) | 2000s living room (flat screen) |
+|---|---|---|---|
+| Room | wood panelling, warm lamp light, the set on a low cabinet | dark green walls, burgundy border, confetti carpet, entertainment centre with a VCR blinking 12:00 | light grey walls, wood floor, glass stand, silver speakers |
+| Site styling | dark frosted top bar, green VT323 logo, paper TV-guide strip | navy bar with a yellow rule, bold italic logo, cable-listings guide | white glossy bar, blue "aqua" buttons, BETA badge, light guide card |
+| Remote | black satin, raised buttons | black, rounded, red power button | silver, round d-pad with OK |
 
-Whichever is chosen, phones get the picture full width, the channel name and now/next below it,
-and a bottom bar of controls.
+Rejected: the room on every screen (too hard on phones and for screen readers) and a modern
+streaming shell (loses the period feel outside the TV).
+
+**Full screen** (`F`, or the button; `Esc` to leave): the room goes; the picture fills the
+window (4:3 with black bars on the CRT sets, edge to edge on the flat screen). A **set effects**
+switch keeps the glass (scanlines, curvature) or turns it off for a sharp picture. Channel
+number and title sit at the top, channel / guide / mute along the bottom; they hide after 3 s
+and return on mouse movement or a key.
+
+**Phones:** the room drops away. The picture full width in the set's frame, the channel and
+now/next under it, story choices (when open) as large buttons, and the remote as a bottom bar
+(channel down/up, guide, mute). The set switcher and full screen sit in the top bar.
 
 ## 4. Story choices (031)
 
@@ -110,7 +122,6 @@ owner checks each one.
 
 | Before | What |
 |---|---|
-| 009 | choose the site design (Q3) |
 | 015 | the model budget and starting providers (Q4) |
 | 016 | curate CC tracks with licences |
 | 017 | the moderation approach (Q1) |
