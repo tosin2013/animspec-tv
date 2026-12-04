@@ -1,11 +1,17 @@
 <!--
 SYNC IMPACT REPORT
 ==================
-Version change: 1.0.0 → 1.1.0
-Bump rationale: MINOR, new planned specs (028–036) and decisions (C-12–C-16); one spec
-folded into another (024 → 031). Nothing already specced changes.
+Version change: 1.1.0 → 1.2.0
+Bump rationale: MINOR, a new decision (C-17) answers Q3; 009's outcome grows to match.
+Nothing already specced changes.
 
 Changes this revision:
+  - New decision: C-17 site design (a room for each set, full screen, phones)
+  - 009: a room per set, full-screen mode; no longer blocked
+  - Q3 answered by C-17 and removed
+
+Earlier revisions:
+  - 1.1.0:
   - Added 028 OpenAI-compatible adapter, 029 Admin console, 030 Channel generator, 031 Story
     choices, 032 Observability, 033 Deployment, 034 Character packs, 035 Cartoon channel,
     036 Flash safety
@@ -16,12 +22,11 @@ Changes this revision:
     024 abandoned, folded into 031
   - Open questions added: Q3 (site design, blocks 009), Q4 (model budget, blocks 015)
 
-Earlier revisions:
   - 1.0.0: added specs 001–027 (001 and 002 specced; 003–027 planned); decisions C-01–C-11;
     Q1 (moderation, 017), Q2 (first always-on host)
 
-Specs affected: 008, 009, 016, 017, 019, 020, 024, 028–036
-Open questions added: Q3, Q4
+Specs affected: 009
+Open questions answered: Q3
 
 Notes: drafted by the controller with the owner (planning PR); the owner's merge ratifies it.
 Derived from docs/PLAN.md. Its open questions 1–4 are answered here as C-07–C-09; 5 and 6 stay
@@ -119,6 +124,14 @@ Status legend (lifecycle): **undecided** · **needs-info** · **planned** ·
   `reducedFlicker` is on for it.
 - **C-16 — One render per channel:** a channel's frames are rendered once per frame and shared
   by every viewer and outgoing stream; rendering stops when nobody watches.
+- **C-17 — Site design: a room for each set:** the page puts the TV in a room of its decade:
+  an 80s rec room for the 70s/80s CRT, a 90s den for the 90s CRT, a 2000s living room for the
+  flat screen. The site's own controls (top bar, set switcher, remote, guide strip) take that
+  decade's look too; the layout is the same in all three. Full screen (`F`, `Esc` to leave)
+  drops the room and fills the window with the picture (4:3 with bars on the CRT sets), with a
+  "set effects" switch (glass or sharp) and controls that hide after 3 seconds. On phones the
+  room drops away: the picture full width, now/next and choices under it, the remote as a
+  bottom bar. Mockups: the owner's design canvas, summarised in `docs/design.md` §3.
 
 ## Planned Specs
 
@@ -223,14 +236,15 @@ Status legend (lifecycle): **undecided** · **needs-info** · **planned** ·
   set (70s/80s CRT, 90s CRT, 2000s flat screen) that frames the same stream; number keys and
   arrow keys change channel; each set has its own between-channels effect (snow, blue screen,
   "No Signal"); an on-screen channel number and "now playing" overlay; a reduced-motion mode
-  that drops flicker and static.
-- **Scope (in):** static assets, the three sets, pure key-handling and set-choice modules with
+  that drops flicker and static. Each set comes with its decade's room and site styling, and a
+  full-screen mode (C-17); phones get the phone layout.
+- **Scope (in):** static assets, the three sets and rooms, full screen, pure key-handling and set-choice modules with
   tests, serving the assets.
 - **Scope (out):** audio (012); the prompt box (017); story choices (031).
 - **Depends on:** 008
-- **Governed by:** C-01, C-02, C-07, C-11, C-15
-- **Notes:** item acceptance by the owner: each set's look and the feel of a channel change.
-  The site design around the TV is open (Q3).
+- **Governed by:** C-01, C-02, C-07, C-11, C-15, C-17
+- **Notes:** item acceptance by the owner: each set's and room's look, full screen, the phone
+  layout and the feel of a channel change.
 
 ### 010 — Signal analysis  [status: planned]
 
@@ -553,11 +567,9 @@ Status legend (lifecycle): **undecided** · **needs-info** · **planned** ·
 - **Q1:** How viewer prompts are moderated (a word list, a model-based check, or both), and what
   happens to a rejected prompt. Blocks 017.
 - **Q2:** The first always-on host (a local machine, a VPS, Fly.io or Render). Blocks no item.
-- **Q3:** The site design around the TV: a room that matches the chosen set, a full room on
-  every screen, or a modern streaming-style shell; and how it works on phones. Blocks 009.
 - **Q4:** The model budget per channel-hour, and which provider and model each channel starts
   with. Blocks 015.
 
 ---
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-03 | **Last Amended**: 2026-12-03
+**Version**: 1.2.0 | **Ratified**: 2026-12-03 | **Last Amended**: 2026-12-03
