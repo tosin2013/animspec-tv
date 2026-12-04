@@ -1,0 +1,26 @@
+{
+  "name": "animspec-tv",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Old-school, cable-style TV built on animspec: 24/7 channels rendered live.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node src/main.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --test --test-timeout=60000 \"test/**/*.test.ts\"",
+    "check": "npm run typecheck && npm test"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.17.0",
+    "@napi-rs/canvas": "1.0.11",
+    "animspec": "0.17.0"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "typescript": "7.0.2"
+  }
+}

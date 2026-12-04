@@ -1,6 +1,8 @@
 # animspec-tv — Plan
 
-Status: planning. Nothing here is built yet.
+Status: planning. Nothing here is built yet. The build order and the decisions taken for it are
+in the [roadmap](../.specify/memory/roadmap.md); it is built item by item with Chalkeus (see
+[the Chalkeus log](chalkeus-log.md)).
 
 ## 1. Vision
 
@@ -213,12 +215,13 @@ Every source item records its licence. The playout enforces where each item may 
 
 ## 12. Open questions
 
-1. The `animspec-audio` interface: what it outputs (SignalFrames, `.asft`, beats/visemes) and
-   whether it runs in-process or as a CLI step.
-2. Audio delivery to the web page: separate `<audio>` element synced to the server clock, or
-   muxed with the frames (WebRTC/HLS)? Start simple, measure drift.
-3. Frame transport for web TV: MJPEG (simplest), raw RGBA over WebSocket, or WebRTC (lowest
-   latency, more work).
-4. Which LLM model and the cost budget per channel-hour of generated programming.
-5. Moderation approach for viewer prompts.
-6. Hosting target for the first always-on deployment.
+Questions 1–4 are answered in the [roadmap](../.specify/memory/roadmap.md):
+
+1. ~~The `animspec-audio` interface~~ → C-08: its analysis is ported into this repository; it
+   reads PCM and writes `.asft` with animspec's `encodeSignalTrack`. Only decoding needs ffmpeg.
+2. ~~Audio delivery to the web page~~ → C-07: an `<audio>` element synced to the server clock.
+3. ~~Frame transport for web TV~~ → C-07: MJPEG over HTTP, metadata over Server-Sent Events.
+4. ~~Which LLM model and the cost budget~~ → C-09: `claude-opus-5-5` by default, configurable;
+   the budget is a setting.
+5. Moderation approach for viewer prompts (roadmap Q1, blocks 017).
+6. Hosting target for the first always-on deployment (roadmap Q2).

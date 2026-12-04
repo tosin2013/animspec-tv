@@ -5,7 +5,9 @@ Old-school, cable-style TV built on [animspec](https://github.com/tosin2013/anim
 and rendered live. Watch it on a web TV page with channel switching, or stream any cleared
 channel to YouTube Live, Twitch and other services.
 
-**Status:** planning. See [docs/PLAN.md](docs/PLAN.md).
+**Status:** planning. See [docs/PLAN.md](docs/PLAN.md) for the design and the
+[roadmap](.specify/memory/roadmap.md) for the build order. Built item by item with
+[Chalkeus](https://github.com/tosin2013/chalkeus); see [the Chalkeus log](docs/chalkeus-log.md).
 
 ## Planned channel types
 
@@ -15,8 +17,8 @@ channel to YouTube Live, Twitch and other services.
 - **Archive**: public-domain vintage TV from the Internet Archive
 - **YouTube**: embedded playlists and live streams (web TV only)
 
-## Requirements (planned)
+## Requirements
 
-- Node.js 22+
+- Node.js 24
 - ffmpeg (for broadcasting)
 - An Anthropic API key (for generated programming)
