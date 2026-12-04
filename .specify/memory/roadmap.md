@@ -1,16 +1,21 @@
 <!--
 SYNC IMPACT REPORT
 ==================
-Version change: 1.1.0 → 1.2.0
-Bump rationale: MINOR, a new decision (C-17) answers Q3; 009's outcome grows to match.
+Version change: 1.2.0 → 1.3.0
+Bump rationale: MINOR, new decisions (C-18–C-20) answer Q1, Q2 and Q4; 015 now depends on 028.
 Nothing already specced changes.
 
 Changes this revision:
-  - New decision: C-17 site design (a room for each set, full screen, phones)
-  - 009: a room per set, full-screen mode; no longer blocked
-  - Q3 answered by C-17 and removed
+  - New decisions: C-18 moderation (word list, then a model check), C-19 local model first and
+    a $5 daily budget, C-20 first host is the owner's machine
+  - 015: depends on 028, enforces the daily budget; 017: moderation per C-18; 028: the default
+    provider; 014: opt-in; 029: shows today's spend and moderation refusals; 033: the guide is
+    for the owner's machine
+  - Q1, Q2 and Q4 answered and removed; no open questions remain
 
 Earlier revisions:
+  - 1.2.0: C-17 site design (a room per set, full screen, phones); 009 updated; Q3 answered
+
   - 1.1.0:
   - Added 028 OpenAI-compatible adapter, 029 Admin console, 030 Channel generator, 031 Story
     choices, 032 Observability, 033 Deployment, 034 Character packs, 035 Cartoon channel,
@@ -25,8 +30,8 @@ Earlier revisions:
   - 1.0.0: added specs 001–027 (001 and 002 specced; 003–027 planned); decisions C-01–C-11;
     Q1 (moderation, 017), Q2 (first always-on host)
 
-Specs affected: 009
-Open questions answered: Q3
+Specs affected: 014, 015, 017, 028, 029, 033
+Open questions answered: Q1, Q2, Q4
 
 Notes: drafted by the controller with the owner (planning PR); the owner's merge ratifies it.
 Derived from docs/PLAN.md. Its open questions 1–4 are answered here as C-07–C-09; 5 and 6 stay
@@ -132,6 +137,22 @@ Status legend (lifecycle): **undecided** · **needs-info** · **planned** ·
   "set effects" switch (glass or sharp) and controls that hide after 3 seconds. On phones the
   room drops away: the picture full width, now/next and choices under it, the remote as a
   bottom bar. Mockups: the owner's design canvas, summarised in `docs/design.md` §3.
+- **C-18 — Moderation (answers Q1):** a viewer prompt passes two checks before it is queued:
+  a word list (`config/blocklist.txt`, matched case-insensitively on whole words), then a model
+  check that asks the channel's provider for an allow/deny verdict as structured output. A
+  rejected prompt gets `422` with a friendly "try another idea" message, and is recorded with
+  its reason for the admin console (029). If the model check errors or times out, the prompt is
+  rejected (fail closed). Tests use a fake verdict model.
+- **C-19 — Local model first, $5 a day (answers Q4):** the default provider is the
+  OpenAI-compatible adapter (028) pointed at a model on the owner's machine
+  (`ANIMSPEC_TV_PROVIDER=openai-compatible`); Anthropic (014) is opt-in, per station or per
+  channel. Spend is the token usage of each call times a per-model price in
+  `config/prices.json` (local models cost 0). A station-wide cap, `ANIMSPEC_TV_DAILY_BUDGET_USD`
+  (default 5), resets at 00:00 UTC; when it is reached, generation stops and channels air filler
+  and reruns until the reset. This replaces C-09's per-channel-hour budget; C-09's Anthropic
+  model default still applies when Anthropic is chosen.
+- **C-20 — First host is the owner's machine (answers Q2):** the station runs on the owner's
+  Mac while it is built (Docker or `npm start`); a rented server is a later roadmap amendment.
 
 ## Planned Specs
 
@@ -301,8 +322,9 @@ Status legend (lifecycle): **undecided** · **needs-info** · **planned** ·
 - **Scope (in):** adapter, configuration, error mapping, tests.
 - **Scope (out):** evaluating output quality (owner, C-09).
 - **Depends on:** 013
-- **Governed by:** C-01, C-02, C-03, C-09
-- **Notes:** item acceptance by the owner: one real generation with an API key.
+- **Governed by:** C-01, C-02, C-03, C-09, C-19
+- **Notes:** item acceptance by the owner: one real generation with an API key. Opt-in: the
+  default provider is 028 (C-19).
 
 ### 015 — Lookahead and filler  [status: planned]
 
@@ -312,8 +334,10 @@ Status legend (lifecycle): **undecided** · **needs-info** · **planned** ·
 - **Scope (in):** buffer policy, background generation queue, rerun selection, tests with a fake
   clock and fake model.
 - **Scope (out):** viewer prompts (017).
-- **Depends on:** 004, 007, 013
-- **Governed by:** C-01, C-02, C-05, C-09
+- **Depends on:** 004, 007, 013, 028
+- **Governed by:** C-01, C-02, C-05, C-09, C-19
+- **Notes:** also enforces the daily budget (C-19): a spend ledger in the store, priced from
+  `config/prices.json`; at the cap the queue pauses and filler airs until 00:00 UTC.
 
 ### 016 — Music channel  [status: planned]
 
@@ -333,10 +357,11 @@ Status legend (lifecycle): **undecided** · **needs-info** · **planned** ·
 - **Outcome:** `POST /channels/:n/prompts` → moderation → per-viewer rate limit → queue →
   generator → airs next with an "Up next: requested by a viewer" lower third. On channels with
   story choices (031), an accepted prompt can be offered as one of the choices instead.
-- **Scope (in):** endpoint, moderation interface, rate limiting, queue, lower third, tests.
+- **Scope (in):** endpoint, moderation (C-18: word list, model check, fail closed), rate
+  limiting, queue, lower third, tests.
 - **Scope (out):** chat platforms (023); voting (031).
 - **Depends on:** 015
-- **Governed by:** C-01, C-02, C-06, C-09
+- **Governed by:** C-01, C-02, C-06, C-09, C-18
 
 ### 018 — Rights gate and licence log  [status: planned]
 
@@ -454,9 +479,9 @@ Status legend (lifecycle): **undecided** · **needs-info** · **planned** ·
 - **Scope (in):** adapter, provider selection, error mapping, tests against a fake HTTP server.
 - **Scope (out):** provider-specific SDKs; evaluating output quality (owner).
 - **Depends on:** 013
-- **Governed by:** C-01, C-02, C-03, C-12
-- **Notes:** item acceptance by the owner: one real generation through an OpenAI-compatible
-  server (for example a local Ollama).
+- **Governed by:** C-01, C-02, C-03, C-12, C-19
+- **Notes:** the station's default provider (C-19). Item acceptance by the owner: one real
+  generation through the OpenAI-compatible server on the owner's machine.
 
 ### 029 — Admin console  [status: planned]
 
@@ -464,12 +489,13 @@ Status legend (lifecycle): **undecided** · **needs-info** · **planned** ·
 - **Outcome:** `/admin` behind a password from `ADMIN_PASSWORD` (compared in constant time,
   with a session cookie); list channels with what is on; pause, skip, take off air and put back
   on air; clear a channel's queues; per-channel settings (story choices on or off, model
-  provider). Channels created here are stored in SQLite and served alongside
+  provider); today's spend against the daily cap (C-19); moderation refusals with their reasons
+  (C-18). Channels created here are stored in SQLite and served alongside
   `config/channels.json`.
 - **Scope (in):** authentication, admin routes and page, channel settings in the store, tests.
 - **Scope (out):** user accounts and roles; generating channels (030).
 - **Depends on:** 002, 005, 008
-- **Governed by:** C-01, C-02, C-06, C-12, C-13
+- **Governed by:** C-01, C-02, C-06, C-12, C-13, C-18, C-19
 
 ### 030 — Channel generator  [status: planned]
 
@@ -512,13 +538,15 @@ Status legend (lifecycle): **undecided** · **needs-info** · **planned** ·
 
 - **Description:** Run the station on an always-on host.
 - **Outcome:** a `Dockerfile` (Node 24, ffmpeg, the app, a non-root user, a volume for
-  `data/`), a health check on `/healthz`, and a deployment guide for the host chosen in Q2.
+  `data/`), a health check on `/healthz`, and a guide for running it on the owner's Mac (C-20),
+  reaching a model server on the host machine.
 - **Scope (in):** the image, the guide, a test that the container's start command and health
   check are wired as documented.
 - **Scope (out):** autoscaling; more than one host.
 - **Depends on:** 011, 021, 032
-- **Governed by:** C-01, C-02, C-11
-- **Notes:** item acceptance by the owner: the image runs a channel on the chosen host for a day.
+- **Governed by:** C-01, C-02, C-11, C-20
+- **Notes:** item acceptance by the owner: the image runs a channel on the owner's Mac for a
+  day.
 
 ### 034 — Character packs  [status: planned]
 
@@ -564,12 +592,8 @@ Status legend (lifecycle): **undecided** · **needs-info** · **planned** ·
 
 ## Open Questions
 
-- **Q1:** How viewer prompts are moderated (a word list, a model-based check, or both), and what
-  happens to a rejected prompt. Blocks 017.
-- **Q2:** The first always-on host (a local machine, a VPS, Fly.io or Render). Blocks no item.
-- **Q4:** The model budget per channel-hour, and which provider and model each channel starts
-  with. Blocks 015.
+None. Q1 is answered by C-18, Q2 by C-20, Q3 by C-17 and Q4 by C-19.
 
 ---
 
-**Version**: 1.2.0 | **Ratified**: 2026-12-03 | **Last Amended**: 2026-12-03
+**Version**: 1.3.0 | **Ratified**: 2026-12-03 | **Last Amended**: 2026-12-03

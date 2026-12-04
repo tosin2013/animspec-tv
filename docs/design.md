@@ -93,11 +93,12 @@ first).
 ## 5. Admin console (029, 030)
 
 - **Channels:** each channel with what is on, viewers, and buttons: pause, skip, off air, on air,
-  clear queues. Settings: story choices on/off, model provider and model (roadmap C-12).
+  clear queues. Settings: story choices on/off, model provider and model (roadmap C-12; the
+  default is the local model, C-19). A spend meter shows today's spend against the $5 daily cap.
 - **New channel from a prompt:** type a description; the model drafts name, number, theme,
   palette, identity style, break template and show ideas; edit any field; preview a station ID;
   then put it on air. Nothing airs before the owner does that.
-- **Queues:** viewer prompts awaiting moderation (Q1), the next generated items, refusals (failed
+- **Queues:** viewer prompts refused by moderation, with the reason (C-18), the next generated items, refusals (failed
   validation or flash checks).
 
 ## 6. Characters and the cartoon channel (034, 035)
@@ -122,10 +123,9 @@ owner checks each one.
 
 | Before | What |
 |---|---|
-| 015 | the model budget and starting providers (Q4) |
+| 028 | a local OpenAI-compatible model server running on the Mac, and its model name |
 | 016 | curate CC tracks with licences |
-| 017 | the moderation approach (Q1) |
+| 017 | review the starter word list (`config/blocklist.txt`) |
 | 019 | check archive items, including public-domain cartoon shorts |
 | 020 | pick YouTube playlists |
-| 033 | choose the host (Q2) |
 | 035 | build and approve at least two characters |
