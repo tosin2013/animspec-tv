@@ -27,3 +27,7 @@ couldn't, what was raised, and how long it took to clear.
 
 | Date | Item | What happened | Raised | Cleared |
 |---|---|---|---|---|
+| 2026-12-03 | 001 | First `doctor` on a Node target: gate `allow`; fails only on setup (`forge up` not run, no hidden tests yet) | — | — |
+| 2026-12-03 | — | `doctor` warns that the host's `spec` (0.6.0) differs from the pinned spec-status (0.4.1); the gate runs the host's copy | not yet (minor) | |
+| 2026-12-03 | — | `doctor`'s CI review didn't recognise the CI's separate `npm` steps as the test command (it read the forge commands correctly) | not yet (minor) | |
+| 2026-12-03 | — | The GitHub-loop guide says `forge github sync` creates the item issues, but `sync` works only on the fixture repository; for a target, step mode creates them | not yet (docs) | |
