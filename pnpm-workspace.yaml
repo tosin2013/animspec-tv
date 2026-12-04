@@ -1,3 +1,0 @@
-minimumReleaseAgeExclude:
-  - '@anthropic-ai/sdk@1.17.0'
-  - animspec@0.17.0
